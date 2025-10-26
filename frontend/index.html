@@ -16,8 +16,9 @@
     html {
       width: 100%;
       height: 100%;
-      font-family: sans-serif;
+      font-family: 'Calibri', 'Roboto';
       display: flex;
+      background-color: #1c1c1c;
     }
 
     /* Layout: left | center | right */
@@ -25,7 +26,7 @@
       width: 0px;
       background: #f5f5f5;
       border-right: 1px solid #ddd;
-      padding: 1rem;
+      /* padding: 1rem; */
       overflow-y: auto;
     }
 
@@ -33,7 +34,8 @@
       flex: 1;
       display: flex;
       flex-direction: column;
-      background: #fff;
+      position: relative;
+      background: #1c1c1c;
     }
 
     #sigma-container {
@@ -43,7 +45,7 @@
     }
 
     .sidebar-right {
-      width: 300px;
+      width: 450px;
       background: #fafafa;
       border-left: 1px solid #ddd;
       padding: 1rem;
@@ -107,8 +109,234 @@
       color: #fff;
       border-color: #0077b5;
     }
+
+
+    .method-info {
+      margin-top: 1.5rem;
+      font-size: 0.95rem;
+      display: none;
+    }
+
+    .trace-info {
+      margin-top: 1.5rem;
+    }
+
+    .method-header {
+      margin-bottom: 0.5rem;
+      text-align: left;
+    }
+
+    .method-class {
+      color: #0077b5;
+      font-weight: bold;
+      line-height: 2;
+      font-size: 0.8rem;
+      font-family: 'JetBrains Mono', 'Courier New', monospace;
+      word-break: break-word;
+      overflow-wrap: break-word
+    }
+
+    .method-name {
+      color: #003c96;
+      font-size: 0.8rem;
+      margin-bottom: 0.5rem;
+      font-family: 'JetBrains Mono', 'Courier New', monospace;
+      overflow-wrap: break-word
+    }
+
+    .trace-content {
+      color: gray;
+      margin-bottom: 0.5rem;
+    }
+
+    .green-block {
+      color: white;
+      background-color: green;
+      padding: 10px;
+      border-radius: 5px;
+      width: fit-content;
+      margin: 0 auto;
+      text-align: center;
+    }
+
+    .red-block {
+      color: white;
+      background-color: orangered;
+      padding: 10px;
+      border-radius: 5px;
+      width: fit-content;
+      margin: 0 auto;
+      text-align: center;
+    }
+
+    .tab-group {
+      display: flex;
+      gap: 0.5rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .tab {
+      flex: 1;
+      font-weight: 400;
+      padding: 0.4rem 0.6rem;
+      border: 1.5px solid #bbb;
+      border-radius: 8px;
+      background: #f7f7f7;
+      color: #222;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.2s, color 0.2s;
+    }
+
+    .tab.red {
+      background: red;
+      color: #fff;
+      border-color: red;
+    }
+
+    .tab.green {
+      background: green;
+      color: #fff;
+      border-color: green;
+    }
+
+    .annotationn-list {
+      margin-top: 0.5rem;
+      min-height: 80px;
+      scroll-behavior: auto;
+      padding: 0.5rem;
+    }
+
+    .annotation-list-item {
+      padding: 0.4rem 0.6rem;
+      margin-bottom: 0.3rem;
+      background: #fff;
+      border-radius: 6px;
+      border: 1px solid #e0e0e0;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .annotation-list-item:hover {
+      background: #eaeaea;
+    }
+
+    #reset-graph-button {
+      position: absolute;
+      top: 15px;
+      right: 15px;
+      z-index: 1000;
+      padding: 0.5rem 1rem;
+      border: none;
+      background-color: red;
+      color: white;
+      border-radius: 0.5rem;
+      cursor: pointer;
+    }
+
+    .hide {
+      display: none !important;
+    }
+
+    .show {
+      display: block;
+    }
+
+    /* Switch-graph toggle styles */
+    .switch-graph {
+      display: flex;
+      position: relative;
+      /* needed for the sliding knob */
+      border-radius: 10px;
+      overflow: visible;
+      border: 1px solid #bbb;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+      margin: 0.5rem auto;
+      /* center horizontally * /
+      padding: 4px;
+      /* spacing around knob */
+      background: #f7f7f7;
+      align-items: center;
+      width: 220px;
+      height: 40px;
+      /* fixed width so knob aligns predictably */
+    }
+
+    /* the sliding knob (visual active background) */
+    .switch-graph .knob {
+      position: absolute;
+      top: 4px;
+      left: 4px;
+      width: calc(50% - 8px);
+      height: calc(100% - 8px);
+      background: #0077b5;
+      /* active color */
+      border-radius: 10px;
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.18);
+      transition: left 220ms cubic-bezier(.2, .9, .3, 1);
+      z-index: 1;
+      pointer-events: none;
+      /* knob shouldn't capture clicks */
+    }
+
+    /* When in classes mode move the knob to the right by shifting left */
+    .switch-graph.mode-classes .knob {
+      left: calc(50% + 4px);
+    }
+
+    .switch-btn {
+      position: relative;
+      z-index: 2;
+      /* sit above the knob so text stays readable */
+      background: transparent;
+      /* knob provides the active background */
+      color: #222;
+      border: none;
+      cursor: pointer;
+      font-weight: 600;
+      transition: color 160ms ease, transform 120ms ease;
+      border-radius: 6px;
+      /* keep buttons rounded for visual polish */
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 50%;
+      box-sizing: border-box;
+      padding: 0.45rem 0;
+      /* vertical padding only, text centered */
+    }
+
+    .switch-btn:not(.active):hover {
+      background: rgba(0, 0, 0, 0.03);
+      transform: translateY(-1px);
+    }
+
+    /* active button shows white text so the knob appears as its background */
+    .switch-btn.active {
+      color: #fff;
+    }
+
+    .sidebar-footer {
+      position: fixed;
+      left: auto;
+      right: 0;
+      bottom: 0;
+      width: 450px;
+      height: 20px;
+      background: #0077b5;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.95rem;
+      padding: 0 12px;
+      margin: 0;
+      border-radius: 0;
+      z-index: 100;
+    }
   </style>
 </head>
+
 
 <body>
   <!-- Left Sidebar -->
@@ -116,9 +344,10 @@
   </div>
 
   <!-- Main (Sigma) -->
-  <div class="main">
+  <div id="main" class="main">
+    <button id="reset-graph-button" class="hide">Reset Graph</button>
     <div id="sigma-container">
-      <p style="text-align:center; padding-top:20px;">Please select a project to visualize the graph.</p>
+      <p style="text-align:center; padding-top:20px; color: #FFF;">Select a project to visualize the graph.</p>
     </div>
   </div>
 
@@ -128,7 +357,13 @@
     <ul class="graph-list" id="graph-list">
       <!-- Project list items will be populated dynamically -->
     </ul>
-    <br>
+    <!-- Two-way toggle: Methods (left) | Classes (right) -->
+    <div id="switch-graph" class="hide switch-graph" role="tablist" aria-label="Switch view">
+      <!-- visual sliding knob (moved by .mode-classes class) -->
+      <div class="knob" aria-hidden="true"></div>
+      <button id="switch-methods" class="switch-btn active" aria-pressed="true">Methods</button>
+      <button id="switch-classes" class="switch-btn" aria-pressed="false">Classes</button>
+    </div>
     <br>
     <h2>Filter</h2>
     <div class="search-box">
@@ -141,11 +376,48 @@
       <datalist id="clazz-suggestions"></datalist>
     </div>
 
-    <h2>Connections</h2>
-    <div class="toggle-group">
+    <h2 class="hide">Connections</h2>
+    <div class="toggle-group hide">
       <button class="active" data-level="1">1st</button>
       <button data-level="2">2nd</button>
       <button data-level="3">3rd</button>
+    </div>
+
+    <br>
+    <hr />
+    <br>
+
+    <div id="trace-info" class="trace-info">
+      <div class="method-header">
+        <div id="trace-content" class="trace-content">
+          <h2>Trace Path</h2>
+          <p>Select a source node and target node to trace the path between</ps>
+            them
+        </div>
+      </div>
+    </div>
+
+    <!-- Callers/Callees UI -->
+    <div id="method-info" class="method-info">
+      <div class="method-header">
+        <h2>Node Info</h2>
+        <div id="method-class" class="method-class">ClassName</div>
+        <div id="method-name" class="method-name">methodName</div>
+      </div>
+      <div class="tab-group">
+        <button id="tab-callers" class="tab green">Callers</button>
+        <button id="tab-callees" class="tab red">Callees</button>
+      </div>
+      <h2>Annotations</h2>
+      <div id="annotation-list" class="annotation-list">
+        <!-- List items will be populated dynamically -->
+      </div>
+    </div>
+    <div class="sidebar-footer">
+      <!-- <span style="font-weight:500;">hari-hech-kay</span> -->
+      <span style="font-weight:500;">Code Flow Visualizer</span>
+      <a href="https://github.com/hari-hech-kay/call-graph-visualizer" target="_blank" rel="noopener"
+        style="color:#fff; text-decoration:underline; font-weight:500;">GitHub</a>
     </div>
   </div>
 

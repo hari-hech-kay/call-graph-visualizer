@@ -6,6 +6,7 @@ import graphml from 'graphology-graphml';
 import cors from 'cors';
 import { exec } from 'child_process';
 import utils from 'util';
+import { random } from "graphology-layout";
 
 const execPromise = utils.promisify(exec);
 let projects = [];
@@ -35,7 +36,7 @@ async function processProjectsFromFile() {
 		await runJar(path);
 	}
 
-	startServer();
+	// startServer();
 }
 
 /**Function to run a jar file with two arguments 
@@ -55,17 +56,19 @@ async function runJar(folderPath) {
 	}
 	// Execute the jar file with the folderPath and outputPath as arguments
 
-	const jarPath = './backend/parsers/call-hierarchy-1.0-SNAPSHOT.jar';
+	const jarPath = './backend/parsers/call-hierarchy-2.0-SNAPSHOT.jar';
 	const command = `java -jar ${jarPath} "${folderPath}" "${outputPath}"`;
 	try {
+		console.log(`Project: ${folderName}. Running model...`);
 		const { stdout, stderr } = await execPromise(command);
 		if (stderr)
-			console.error(`Project: ${folderName}. Jar stderr: ${error.message}`);
+			console.error(`Project: ${folderName}. Jar stderr: ${stderr}`);
 	} catch (error) {
 		console.error(`Project: ${folderName}. Error executing jar: ${error.message}`);
 		if (error.stderr)
 			console.error(`Project: ${folderName}. Jar stderr: ${error.stderr}`);
 	} finally {
+		console.log(`Project: ${folderName}`);
 		console.log(`Project: ${folderName}. Completed.`);
 	}
 	// console.log(`Jar output: ${stdout}`);
@@ -76,8 +79,9 @@ async function runJar(folderPath) {
 function startServer() {
 	const app = express();
 	app.use(cors());
+	app.use(express.json());
 	projects = [];
-	projects.push(...fs.readdirSync('./backend/data').filter(f => fs.existsSync(`./backend/data/${f}/call_graph.graphml`)).map(f => f.split(/[/\\]/).pop()));
+	projects.push(...fs.readdirSync('./backend/data').filter(f => fs.existsSync(`./backend/data/${f}/class_graph.graphml`)).map(f => f.split(/[/\\]/).pop()));
 	console.log(`Available projects: ${projects.join(', ')}`);
 
 	// Endpoint to get list of projects	
@@ -86,16 +90,72 @@ function startServer() {
 	});
 
 	projects.forEach(project => {
-		const graphPath = `./backend/data/${project}/call_graph.graphml`;
-		if (fs.existsSync(graphPath)) {
+		const callGraphPath = `./backend/data/${project}/call_graph.graphml`;
+		const classGraphPath = `./backend/data/${project}/class_graph.graphml`;
+
+		if (fs.existsSync(callGraphPath)) {
 			// Endpoints to get graph data as JSON
 			app.get(`/${project}`, (req, res) => {
 				// Export graphology graph to a format Sigma.js can use
 				// We'll use the "graphology" format directly
-				const graph = loadGraphml(graphPath);
-				res.json(graph.export());
+				const callGraph = loadGraphml(callGraphPath);
+				const classGraph = loadGraphml(classGraphPath);
+
+				random.assign(callGraph);
+				random.assign(classGraph);
+
+				const callMtime = fs.statSync(callGraphPath).mtime;
+				const classMtime = fs.statSync(callGraphPath).mtime;
+
+				console.log("Call graph Last Modified (Sync):", callMtime);
+				console.log("Class graph Last Modified (Sync):", classMtime);
+				res.json({
+					callGraph: callGraph.export(),
+					classGraph: classGraph.export(),
+					callGraphLastModified: callMtime,
+					classGraphLastModified: classMtime
+
+				});
 			});
 		}
+	});
+
+	// Endpoint to open file in IDE
+	app.post(`/open-in-ide`, (req, res) => {
+		console.log("Received request to open in IDE:", req.body);
+		const { location, userIDE } = req.body;
+
+		const parts = location.split(':');
+		if (parts.length < 2) {
+			res.status(400).json({ error: "Invalid location format" });
+			return;
+		}
+		let cmd;
+		switch (userIDE) {
+			case "vscode":
+				cmd = `code -g "${location}"`;
+				break;
+			case "sts":
+				cmd = `sts --launcher.openFile "${location}"`;
+				break;
+			case "intellij":
+				cmd = `idea --line ${parts[1]} "${parts[0]}"`;
+				break;
+			case "npp":
+				cmd = `notepad++ -n${parts[1]} "${parts[0]}"`;
+				break;
+			default:
+				res.status(400).json({ error: "Unsupported IDE" });
+				return;
+		}
+
+		exec(cmd, (error, stdout, stderr) => {
+			if (error) {
+				res.status(500).json({ error: error.message });
+				return;
+			}
+			res.json({ success: true });
+		});
 	});
 
 	// Serve static files (for sigma.js, css, etc.)
@@ -114,6 +174,7 @@ function startServer() {
  * @returns {DirectedGraph} - The loaded graphology DirectedGraph instance
  */
 function loadGraphml(filePath) {
+
 	const graphmlContent = fs.readFileSync(filePath, 'utf-8');
 	var graph = graphml.parse(DirectedGraph, graphmlContent);
 	console.log(`Loaded graph with ${graph.order} nodes and ${graph.size} edges.`);

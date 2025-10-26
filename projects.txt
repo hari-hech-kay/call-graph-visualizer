@@ -1,2 +1,2 @@
-C:\Users\harig\Workspace\Dev\apolloconfig apollo master apollo-biz
+C:\\Users\\harig\\Workspace\\Dev\\call-hierarchy\\src\\main\\resources\\spring-boot-admin-master\\spring-boot-admin-server
 C:\Users\harig\Workspace\Dev\spring-reddit
